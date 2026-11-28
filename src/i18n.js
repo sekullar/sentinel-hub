@@ -85,6 +85,10 @@ export const STRINGS = {
     gameBannerHint: 'Sentinel uygulamaları kapalı; kapatınca yeniden açılırlar.',
     gameBannerBusy: 'Uygulamalar kapatılıyor...',
     gameBannerOff: 'Oyun modunu kapat',
+    sacTitle: 'Akıllı Uygulama Denetimi açık',
+    sacHint: 'Windows imzasız uygulamaları engelliyor; Sentinel uygulamaları açılmayabilir ya da bir kısmı çalışmayabilir. Windows Güvenliği → Uygulama ve tarayıcı denetimi → Akıllı Uygulama Denetimi ayarlarından "Kapalı" seç. Not: kapatınca Windows sıfırlanmadan yeniden açılamaz.',
+    sacOpen: 'Ayarı aç',
+    sacDismiss: 'Gizle',
   },
   en: {
     store: 'Store',
@@ -171,6 +175,10 @@ export const STRINGS = {
     gameBannerOn: 'Game mode is on',
     gameBannerHint: 'Sentinel apps are closed; they come back when you turn it off.',
     gameBannerBusy: 'Closing apps...',
+    sacTitle: 'Smart App Control is on',
+    sacHint: 'Windows blocks unsigned apps, so Sentinel apps may not open or may partly fail. In Windows Security → App & browser control → Smart App Control settings, choose "Off". Note: once off, it cannot be turned back on without resetting Windows.',
+    sacOpen: 'Open setting',
+    sacDismiss: 'Hide',
     gameBannerOff: 'Turn off game mode',
   },
 };

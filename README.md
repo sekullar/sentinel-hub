@@ -40,6 +40,10 @@ launch them from one place. Windows, built with Electron + React. [Türkçe READ
 Download `Sentinel.Hub.Setup.<version>.exe` from the [latest release](../../releases/latest) and run it.
 The installer is not code-signed, so Windows SmartScreen may ask you to confirm ("More info" → "Run anyway").
 
+On Windows 11, **Smart App Control** blocks unsigned apps once it leaves evaluation mode, so the Hub and its apps may not open or may partly fail.
+Turn it off in Windows Security → App & browser control → Smart App Control settings → **Off**. The Hub shows a warning while it is on.
+Once turned off, Smart App Control cannot be turned back on without resetting Windows.
+
 ## Adding an app (maintainer notes)
 
 Sentinel Hub only carries apps published by the maintainer; it is not an open store and does not accept third-party apps.

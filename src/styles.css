@@ -160,6 +160,10 @@ body { overflow: hidden; }
 .text-input:focus { border-color: var(--accent); }
 .banner.game { border-color: color-mix(in srgb, #ff8a3d 50%, var(--line)); background: color-mix(in srgb, #ff8a3d 10%, var(--card)); }
 .banner.game .btn { background: linear-gradient(135deg, #ff8a3d, #ff5b6e); }
+.banner.sac { border-color: color-mix(in srgb, #ffc83d 55%, var(--line)); background: color-mix(in srgb, #ffc83d 10%, var(--card)); }
+.banner.sac .btn { background: linear-gradient(135deg, #ffb020, #ff7a3d); }
+.banner.sac .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+.banner-actions { display: flex; gap: 8px; flex: none; }
 
 .modal.wide { width: min(520px, calc(100vw - 40px)); max-height: calc(100vh - 40px); overflow: auto; }
 .field { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }

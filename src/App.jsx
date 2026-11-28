@@ -403,6 +403,21 @@ function GameBanner({ status, t }) {
   );
 }
 
+function SacBanner({ t, onHide }) {
+  return (
+    <div className="banner sac">
+      <div>
+        <strong>{t.sacTitle}</strong>
+        <span>{t.sacHint}</span>
+      </div>
+      <div className="banner-actions">
+        <button className="btn" onClick={() => window.hub.openSmartAppControl()}>{t.sacOpen}</button>
+        <button className="btn ghost" onClick={onHide}>{t.sacDismiss}</button>
+      </div>
+    </div>
+  );
+}
+
 const NAV = [
   { id: 'store', icon: 'M4 7l1-3h14l1 3M4 7v13h16V7M4 7h16M9 11h6' },
   { id: 'installed', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M5 20h14' },
@@ -424,6 +439,7 @@ export default function App() {
   const [theme, setTheme] = usePref('hub.theme', detectTheme());
   const [gameCfg, setGameCfg] = useState({ auto: false, games: [] });
   const [gameStatus, setGameStatus] = useState({ active: false, busy: false });
+  const [sacOn, setSacOn] = useState(false);
   const t = STRINGS[lang];
 
   useEffect(() => { window.hub.setLang(lang); }, [lang]);
@@ -441,6 +457,7 @@ export default function App() {
 
   useEffect(() => {
     window.hub.getCatalog().then((c) => setApps(c.apps));
+    window.hub.smartAppControl().then((s) => setSacOn(s.state === 1));
     window.hub.hubInfo().then((i) => setHub((h) => ({ ...h, version: i.version })));
     window.hub.checkHubUpdate().then((u) => setHub((h) => ({ ...h, update: u.hasUpdate ? u : null })));
     window.hub.getState().then((s) => {
@@ -548,6 +565,7 @@ export default function App() {
       </aside>
       <section key={page} className="page">
         {gameStatus.active && <GameBanner status={gameStatus} t={t} />}
+        {sacOn && <SacBanner t={t} onHide={() => setSacOn(false)} />}
         <header>
           <h1>{t[page]}</h1>
           {page === 'store' && <span className="sub">{apps.length} {t.apps}</span>}

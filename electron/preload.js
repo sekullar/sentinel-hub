@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('hub', {
   openExtra: (id) => ipcRenderer.invoke('open:extra', id),
   getAutostart: () => ipcRenderer.invoke('hub:getAutostart'),
   setAutostart: (enabled) => ipcRenderer.invoke('hub:setAutostart', enabled),
+  smartAppControl: () => ipcRenderer.invoke('hub:sac'),
+  openSmartAppControl: () => ipcRenderer.invoke('hub:openSac'),
   hubInfo: () => ipcRenderer.invoke('hub:info'),
   checkHubUpdate: () => ipcRenderer.invoke('hub:checkUpdate'),
   applyHubUpdate: () => ipcRenderer.invoke('hub:applyUpdate'),

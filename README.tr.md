@@ -41,6 +41,10 @@ başlat. Windows için, Electron + React ile yapıldı. [English README](README.
 [Son sürümden](../../releases/latest) `Sentinel.Hub.Setup.<sürüm>.exe` dosyasını indirip çalıştır.
 Kurulum dosyası kod imzalı değildir; Windows SmartScreen onay isteyebilir ("Daha fazla bilgi" → "Yine de çalıştır").
 
+Windows 11'de **Akıllı Uygulama Denetimi**, değerlendirme modundan çıktıktan sonra imzasız uygulamaları engeller; Hub ve uygulamaları açılmayabilir ya da bir kısmı çalışmayabilir.
+Windows Güvenliği → Uygulama ve tarayıcı denetimi → Akıllı Uygulama Denetimi ayarları → **Kapalı** ile kapat. Açık olduğu sürece Hub bir uyarı gösterir.
+Kapatıldıktan sonra Windows sıfırlanmadan yeniden açılamaz.
+
 ## Uygulama ekleme (geliştirici notları)
 
 Sentinel Hub yalnızca geliştiricinin yayınladığı uygulamaları taşır; açık bir mağaza değildir, üçüncü taraf uygulama kabul etmez.

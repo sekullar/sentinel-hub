@@ -221,6 +221,16 @@ function reg(args) {
   });
 }
 
+// Smart App Control (Windows 11) blocks unsigned apps once it leaves evaluation mode: 0 off, 1 on, 2 evaluation.
+function smartAppControl() {
+  return new Promise((resolve) => {
+    execFile('reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy', '/v', 'VerifiedAndReputablePolicyState'], { windowsHide: true }, (err, out) => {
+      const m = !err && /VerifiedAndReputablePolicyState\s+REG_DWORD\s+0x([0-9a-f]+)/i.exec(out);
+      resolve({ state: m ? parseInt(m[1], 16) : 0 });
+    });
+  });
+}
+
 function startupEnabled(id) {
   return reg(['query', RUN_KEY, '/v', runValue(id)]);
 }
@@ -429,6 +439,8 @@ app.whenReady().then(() => {
   game.init();
 
   ipcMain.handle('hub:info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
+  ipcMain.handle('hub:sac', () => smartAppControl());
+  ipcMain.handle('hub:openSac', () => shell.openExternal('windowsdefender://smartapp'));
   ipcMain.handle('hub:checkUpdate', () => checkHubUpdate());
   ipcMain.handle('hub:applyUpdate', reply(async () => { await applyHubUpdate(send); return {}; }));
   ipcMain.handle('hub:getAutostart', () => ({ supported: app.isPackaged, enabled: loginOn() }));
