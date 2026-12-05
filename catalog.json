@@ -65,20 +65,6 @@
       "stack": "electron"
     },
     {
-      "id": "compade",
-      "name": "Compade",
-      "description": {
-        "tr": "Yapay zeka kodlama ekibi: Claude Code şef olur, işi Codex, OpenCode ve Antigravity'ye dağıtır, sonucu test edip sana onaylatır.",
-        "en": "An AI coding team: Claude Code acts as the chief, hands the work to Codex, OpenCode and Antigravity, tests the result and asks you to approve it."
-      },
-      "repo": "sekullar/compade",
-      "stack": "python",
-      "deprecated": {
-        "tr": "Bu programı ilham alarak geliştirdik ancak istediğimiz verimi bir türlü alamadık. Silmeye kıyamadığımız için açık kaynak olarak bırakıyor ve geliştirmeyi bırakıyoruz.",
-        "en": "We built this program taking inspiration from other tools, but we never got the efficiency we were after. Since we couldn't bring ourselves to delete it, we are leaving it open source and ending development."
-      }
-    },
-    {
       "id": "vr-monitor",
       "name": "VR Monitor",
       "description": {
@@ -210,6 +196,20 @@
         ],
         "defaultMain": "qwen3-coder:30b",
         "defaultWa": "gpt-oss:20b"
+      }
+    },
+    {
+      "id": "compade",
+      "name": "Compade",
+      "description": {
+        "tr": "Yapay zeka kodlama ekibi: Claude Code şef olur, işi Codex, OpenCode ve Antigravity'ye dağıtır, sonucu test edip sana onaylatır.",
+        "en": "An AI coding team: Claude Code acts as the chief, hands the work to Codex, OpenCode and Antigravity, tests the result and asks you to approve it."
+      },
+      "repo": "sekullar/compade",
+      "stack": "python",
+      "deprecated": {
+        "tr": "Bu programı ilham alarak geliştirdik ancak istediğimiz verimi bir türlü alamadık. Silmeye kıyamadığımız için açık kaynak olarak bırakıyor ve geliştirmeyi bırakıyoruz.",
+        "en": "We built this program taking inspiration from other tools, but we never got the efficiency we were after. Since we couldn't bring ourselves to delete it, we are leaving it open source and ending development."
       }
     }
   ]
