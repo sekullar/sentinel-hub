@@ -1,7 +1,7 @@
-﻿{
+{
   "name": "sentinel-hub",
   "version": "0.2.10",
-  "description": "Sentinel uygulamalarÄ± iÃ§in masaÃ¼stÃ¼ uygulama maÄŸazasÄ±",
+  "description": "Sentinel uygulamaları için masaüstü uygulama mağazası",
   "main": "electron/main.js",
   "license": "MIT",
   "scripts": {
