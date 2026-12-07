@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppIcon } from './icons.jsx';
+import Dashboard from './Dashboard.jsx';
 import hubLogo from './assets/hub-logo.png';
 import { STRINGS, detectLang, detectTheme } from './i18n.js';
 
@@ -258,8 +259,23 @@ function Installed({ apps, t, lang, ctl }) {
   );
 }
 
+// Katalog kimliği → köprü kimliği (farklı olanlar)
+const BRIDGE_ID = { 'spotlight-clone': 'spotlight' };
+
 function AppSettingsModal({ app, ctl, t, lang, onClose }) {
   const info = ctl.installed[app.id];
+  const [embedded, setEmbedded] = useState(null);
+  // Uygulama "Sentinel Hub'ın içinde çalış" açıksa ayar sayfasını burada gösteririz (Hub Köprüsü)
+  useEffect(() => {
+    let off = false;
+    window.hub.bridges().then((list) => {
+      if (off) return;
+      const bid = BRIDGE_ID[app.id] || app.id;
+      const b = list.find((x) => x.appId === bid);
+      setEmbedded(b && b.pages.find((p) => p.id === 'settings') || null);
+    }).catch(() => {});
+    return () => { off = true; };
+  }, [app.id]);
   if (!info) return null;
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -284,6 +300,15 @@ function AppSettingsModal({ app, ctl, t, lang, onClose }) {
             <small>{t.runAtStartupHint}</small>
           </span>
         </label>
+        {embedded && (
+          <iframe
+            className="embed-frame"
+            title={app.name}
+            src={embedded.url}
+            style={{ height: embedded.height }}
+            sandbox="allow-scripts allow-same-origin"
+          />
+        )}
         {ctl.errors[app.id] && <div className="error">{errorText(t, ctl.errors[app.id])}</div>}
         <div className="modal-foot">
           <button className="btn ghost danger" onClick={() => { ctl.uninstall(app.id); onClose(); }}>{t.uninstall}</button>
@@ -419,6 +444,7 @@ function SacBanner({ t, onHide }) {
 }
 
 const NAV = [
+  { id: 'home', icon: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6' },
   { id: 'store', icon: 'M4 7l1-3h14l1 3M4 7v13h16V7M4 7h16M9 11h6' },
   { id: 'installed', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M5 20h14' },
   { id: 'settings', icon: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M18 16v4' },
@@ -434,7 +460,7 @@ export default function App() {
   const [checking, setChecking] = useState(false);
   const [settingsFor, setSettingsFor] = useState(null);
   const [dlg, setDlg] = useState(null);
-  const [page, setPage] = useState('store');
+  const [page, setPage] = useState('home');
   const [lang, setLang] = usePref('hub.lang', detectLang());
   const [theme, setTheme] = usePref('hub.theme', detectTheme());
   const [gameCfg, setGameCfg] = useState({ auto: false, games: [] });
@@ -571,6 +597,7 @@ export default function App() {
           {page === 'store' && <span className="sub">{apps.length} {t.apps}</span>}
           {(page === 'store' || page === 'installed') && <CheckButton t={t} ctl={ctl} />}
         </header>
+        {page === 'home' && <Dashboard apps={apps} ctl={ctl} version={hub.version} lang={lang} />}
         {page === 'store' && <Store apps={apps} t={t} lang={lang} ctl={ctl} />}
         {page === 'installed' && <Installed apps={apps} t={t} lang={lang} ctl={ctl} />}
         {page === 'settings' && (

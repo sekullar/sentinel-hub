@@ -24,10 +24,19 @@ function runningImages() {
   });
 }
 
-// Without force this asks the app to close its windows (so it can save); with force it ends the process tree.
-function kill(image, force) {
+// Asks the app to close its windows (so it can save). Never /T: that would also end programs the app started (Orca opened
+// from Spotlight) and even the Hub itself when it was launched from one of these apps.
+function kill(image) {
   return new Promise((resolve) => {
-    execFile('taskkill', ['/IM', image, '/T', ...(force ? ['/F'] : [])], { windowsHide: true }, () => resolve());
+    execFile('taskkill', ['/IM', image], { windowsHide: true }, () => resolve());
+  });
+}
+
+// Force: ends only processes that live inside the app's own install folder (its helpers, python or node services), never the Hub.
+function killInDir(dir) {
+  return new Promise((resolve) => {
+    const script = "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:GM_DIR, [StringComparison]::OrdinalIgnoreCase) -and $_.ProcessId -ne " + process.pid + " } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+    execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, env: { ...process.env, GM_DIR: path.join(dir, path.sep) } }, () => resolve());
   });
 }
 
@@ -49,13 +58,13 @@ function createGameMode(deps) {
     const hit = Object.entries(deps.installed()).filter(([, exe]) => running.has(lower(path.basename(exe))));
     closed = hit.map(([id]) => id);
     deps.saveClosed(closed); // remembered on disk so a Hub restart can still bring them back
-    await Promise.all(hit.map(([, exe]) => kill(path.basename(exe), false)));
+    await Promise.all(hit.map(([, exe]) => kill(path.basename(exe))));
     for (let i = 0; i < 8; i++) {
       await sleep(500);
       const now = await runningImages();
-      if (!hit.some(([, exe]) => now.has(lower(path.basename(exe))))) return;
+      if (!hit.some(([, exe]) => now.has(lower(path.basename(exe))))) break;
     }
-    await Promise.all(hit.map(([, exe]) => kill(path.basename(exe), true)));
+    await Promise.all(hit.map(([, exe]) => killInDir(path.dirname(exe))));
   }
 
   async function enter(src) {

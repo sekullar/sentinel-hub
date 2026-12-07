@@ -1,5 +1,6 @@
 export const STRINGS = {
   tr: {
+    home: 'Ekosistem',
     store: 'Mağaza',
     installed: 'Kurulu',
     settings: 'Ayarlar',
@@ -91,6 +92,7 @@ export const STRINGS = {
     sacDismiss: 'Gizle',
   },
   en: {
+    home: 'Ecosystem',
     store: 'Store',
     installed: 'Installed',
     settings: 'Settings',

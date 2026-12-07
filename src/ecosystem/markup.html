@@ -1,0 +1,739 @@
+<div class="stage" id="stage">
+  <!-- Screen reader live region (Spec 2 & 5) -->
+  <div id="live" aria-live="polite" class="sr-only"></div>
+
+  <!-- Başlık çubuğu (1360x52) -->
+  <header class="header">
+    <div class="hdr-left">
+      <div class="hdr-brand">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <path d="M11 2L19 6.5V15.5L11 20L3 15.5V6.5L11 2Z" stroke="#ECEEF3" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="11" cy="11" r="2.4" fill="#ECEEF3"/>
+        </svg>
+        <h1>Sentinel Hub</h1>
+      </div>
+
+      <span class="chip chip-running" id="running-chip">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="count-slot"><span class="count-val" id="running-count">6</span></span>
+        <span>uygulama çalışıyor</span>
+      </span>
+
+      <button type="button" class="hdr-btn" id="btn-gamemode" aria-pressed="false" title="Oyun modu (Kısayol: G)">
+        <span class="dot off" id="gm-dot" aria-hidden="true"></span>
+        <span id="gm-label">Oyun modu kapalı</span>
+      </button>
+    </div>
+
+    <!-- Prototip Demo Çubuğu (Spec 2) -->
+    <div class="demo-bar" data-demo role="group" aria-label="Demo senaryoları">
+      <span class="demo-label">Demo</span>
+      <button type="button" class="demo-btn" id="demo-call" title="Gelen arama senaryosu (Kısayol: 1)">
+        Arama geldi <span class="kbd" aria-hidden="true">1</span>
+      </button>
+      <button type="button" class="demo-btn" id="demo-music" title="Parça değişimi senaryosu (Kısayol: 2)">
+        Müzik değişti <span class="kbd" aria-hidden="true">2</span>
+      </button>
+      <button type="button" class="demo-btn" id="demo-spotlight" aria-label="Spotlight araması" title="Spotlight araması senaryosu (Kısayol: 3)">
+        Spotlight <span class="kbd" aria-hidden="true">3</span>
+      </button>
+      <button type="button" class="demo-btn" id="demo-sentinel" aria-label="Sentinel tetiklendi" title="Sentinel sesli komut senaryosu (Kısayol: 4)">
+        Sentinel <span class="kbd" aria-hidden="true">4</span>
+      </button>
+      <button type="button" class="demo-btn" id="demo-launch" title="Uygulama başlat (Shift+Tık: hata varyantı)">
+        Uygulama başlat
+      </button>
+      <button type="button" class="demo-btn btn-reset" id="demo-reset" title="Tüm durumları varsayılana sıfırla">
+        Sıfırla
+      </button>
+    </div>
+
+    <div class="hdr-right">
+      <span class="ver-tag">v0.2.9</span>
+      <button type="button" class="icon-btn" id="btn-settings" aria-label="Ayarlar" aria-haspopup="true" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 1.8V4M9 14V16.2M1.8 9H4M14 9H16.2M3.9 3.9L5.4 5.4M12.6 12.6L14.1 14.1M14.1 3.9L12.6 5.4M5.4 12.6L3.9 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Settings Popover -->
+    <div class="settings-pop" id="settings-pop" role="region" aria-label="Hub ayarları">
+      <h3>Hub Ayarları</h3>
+      <div class="settings-row">
+        <span id="lbl-reduce-motion">Hareketi azalt</span>
+        <button type="button" class="switch-btn" id="opt-reduce-motion" role="switch" aria-checked="false" aria-labelledby="lbl-reduce-motion">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+      <p class="settings-note">
+        Kısayollar: <strong>1</strong> Arama, <strong>2</strong> Müzik, <strong>3</strong> Spotlight, <strong>4</strong> Sentinel, <strong>G</strong> Oyun modu, <strong>Esc</strong> Tam odaktan çık. Başlat düğmesine <strong>Shift</strong> ile tıklamak hata varyantını gösterir.
+      </p>
+    </div>
+  </header>
+
+  <!-- Gövde -->
+  <main class="main-body">
+    <!-- SOL SÜTUN (880px) -->
+    <div class="left-col">
+      <!-- Satır 1: Phoneix + Sentinel -->
+      <div class="bento-row row-1">
+        <!-- Phoneix -->
+        <article class="card phx" id="card-phoneix" data-app="phoneix" data-focus="idle" data-tier="0" aria-labelledby="title-phoneix">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="phx-inner card-body-normal">
+            <!-- Telefon maketi (süs katmanı) -->
+            <div class="phone-mockup deco" id="phone-mockup" aria-hidden="true">
+              <div class="phone-notch"></div>
+              <div class="phone-clock" id="phone-clock">14:32</div>
+              <div class="phone-call-panel" id="phone-call-panel">
+                <div class="phone-call-label" id="phone-call-label">GELEN ARAMA</div>
+                <div class="phone-call-name" id="phone-call-name">Anne</div>
+                <div class="phone-call-sub" id="phone-call-sub">+90 5•• ••• 12 34</div>
+                <div class="phone-call-pills">
+                  <span class="phone-call-pill red"></span>
+                  <span class="phone-call-pill teal"></span>
+                </div>
+              </div>
+              <div class="phone-notifs" id="phone-notifs"></div>
+            </div>
+
+            <div class="card-head">
+              <div class="mono-wrap" id="phx-mono-wrap">
+                <div class="mono">P</div>
+              </div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-phoneix">
+                  <button type="button" class="card-open" id="open-phoneix" data-card-open="phoneix" aria-haspopup="dialog" aria-controls="dlg-phoneix">Phoneix</button>
+                </h2>
+                <div class="sub">Telefon köprüsü</div>
+              </div>
+            </div>
+
+            <div class="phx-bottom">
+              <div class="phx-status-row">
+                <span class="dot" id="phx-dot" aria-hidden="true"></span>
+                <span class="phx-status-text" id="phx-status-text">Telefon bağlı</span>
+              </div>
+              <div class="phx-meta" id="phx-meta">
+                Pil %82 · 5 yeni bildirim · Gelen arama Dynamic Bar'da da görünür
+              </div>
+              <div class="phx-actions" id="phx-actions">
+                <button type="button" class="btn" id="btn-phx-open">Aç</button>
+                <button type="button" class="btn" id="btn-phx-stop">Durdur</button>
+              </div>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">P</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="phoneix">Phoneix</button></div>
+                <div class="dock-status"><span class="dot" id="dock-dot-phoneix" aria-hidden="true"></span><span id="dock-st-phoneix">Telefon bağlı · %82</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-phoneix"></div>
+        </article>
+
+        <!-- Sentinel -->
+        <article class="card sen" id="card-sentinel" data-app="sentinel" data-focus="idle" data-tier="0" aria-labelledby="title-sentinel">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="pause-badge" aria-hidden="true" title="Duraklatıldı">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="1.5" y="1" width="2.5" height="8" rx="1"/><rect x="6" y="1" width="2.5" height="8" rx="1"/></svg>
+          </div>
+          <div class="sen-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono">S</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-sentinel">
+                  <button type="button" class="card-open" id="open-sentinel" data-card-open="sentinel">Sentinel</button>
+                </h2>
+                <div class="sub hide-compact">Sesli asistan</div>
+              </div>
+            </div>
+
+            <div class="sen-status">
+              <div class="sen-status-left">
+                <span class="dot" id="sen-dot" aria-hidden="true"></span>
+                <span id="sen-status-text">Dinliyor</span>
+              </div>
+              <span class="sen-wake-badge" id="sen-wake-badge">Hey Sentinel</span>
+            </div>
+
+            <svg class="sen-wave deco hide-compact" id="sen-wave" viewBox="0 0 296 76" role="img" aria-label="Ses dalgası">
+              <g fill="#8C9AFF">
+                <rect x="0" y="30" width="6" height="16" rx="3"/><rect x="16" y="22" width="6" height="32" rx="3"/><rect x="32" y="12" width="6" height="52" rx="3"/><rect x="48" y="26" width="6" height="24" rx="3"/><rect x="64" y="6" width="6" height="64" rx="3"/><rect x="80" y="18" width="6" height="40" rx="3"/><rect x="96" y="28" width="6" height="20" rx="3"/><rect x="112" y="10" width="6" height="56" rx="3"/><rect x="128" y="24" width="6" height="28" rx="3"/><rect x="144" y="32" width="6" height="12" rx="3"/><rect x="160" y="16" width="6" height="44" rx="3"/><rect x="176" y="26" width="6" height="24" rx="3"/><rect x="192" y="34" width="6" height="8" rx="3"/><rect x="208" y="30" width="6" height="16" rx="3"/><rect x="224" y="35" width="6" height="6" rx="3"/><rect x="240" y="35" width="6" height="6" rx="3"/><rect x="256" y="35" width="6" height="6" rx="3"/><rect x="272" y="35" width="6" height="6" rx="3"/><rect x="288" y="35" width="6" height="6" rx="3"/>
+              </g>
+            </svg>
+
+            <!-- Tier 1 Live Speech & Command Result -->
+            <div class="sen-live-box tier1-live" id="sen-live-box">
+              <div class="sen-live-label" id="sen-live-label">Uyandırma algılandı · Canlı konuşma</div>
+              <div class="sen-transcript" id="sen-transcript"></div>
+              <div class="sen-result-row" id="sen-result-row">
+                <span class="sen-cmd-chip" id="sen-cmd-chip">Komut: Ekran kilidi</span>
+                <span class="sen-res-chip" id="sen-res-chip">
+                  <span class="dot" aria-hidden="true"></span>
+                  <span id="sen-res-text">Ekran kilitlendi</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="sen-last hide-compact">
+              <div class="sub">Son komut</div>
+              <div class="sen-last-cmd" id="sen-last-cmd">"Bilgisayarı kilitle"</div>
+            </div>
+
+            <div class="sen-foot">
+              <span class="chip hide-compact" id="sen-hotkey-chip">Ctrl + Alt + Space</span>
+              <button type="button" class="btn" id="btn-sen-open">Aç</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">S</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="sentinel">Sentinel</button></div>
+                <div class="dock-status"><span class="dot" id="dock-dot-sentinel" aria-hidden="true"></span><span id="dock-st-sentinel">Dinliyor</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-sentinel"></div>
+        </article>
+      </div>
+
+      <!-- Satır 2: Spotlight, Dynamic Bar, Pyramid -->
+      <div class="bento-row row-2">
+        <!-- Spotlight -->
+        <article class="card spo" id="card-spotlight" data-app="spotlight" data-focus="idle" data-tier="0" aria-labelledby="title-spotlight">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="r2-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono">Sp</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-spotlight">
+                  <button type="button" class="card-open" id="open-spotlight" data-card-open="spotlight">Spotlight</button>
+                </h2>
+                <div class="sub hide-compact">Arama · Win tuşu açık</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="spo-box deco hide-compact" id="spo-box">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="5" stroke="#A3A9B8" stroke-width="1.5"/>
+                  <path d="M11 11L14.5 14.5" stroke="#A3A9B8" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span class="spo-query" id="spo-query">Yazıcılar ve tarayıcılar</span>
+              </div>
+              <div class="spo-live-results tier1-live" id="spo-live-results">
+                <div class="spo-res-item">
+                  <span>↵ Hesap Makinesi</span>
+                  <span class="sub">Uygulama · Dynamic Bar</span>
+                </div>
+                <div class="spo-res-item secondary">
+                  <span>Birim dönüştürücü</span>
+                  <span class="sub">Araç</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="r2-foot">
+              <div class="r2-status">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="sub">Çalışıyor · 1.1.0</span>
+              </div>
+              <button type="button" class="btn compact-only" id="btn-spo-compact">Ara</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">Sp</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="spotlight">Spotlight</button></div>
+                <div class="dock-status"><span class="dot" aria-hidden="true"></span><span id="dock-st-spotlight">Çalışıyor · 1.1.0</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-spotlight"></div>
+        </article>
+
+        <!-- Dynamic Bar -->
+        <article class="card dyn" id="card-dynbar" data-app="dynbar" data-focus="idle" data-tier="0" aria-labelledby="title-dynbar">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="r2-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono">DB</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-dynbar">
+                  <button type="button" class="card-open" id="open-dynbar" data-card-open="dynbar">Dynamic Bar</button>
+                </h2>
+                <div class="sub hide-compact" id="dyn-sub">Ada · Viola ile bağlı</div>
+              </div>
+            </div>
+
+            <div class="island-stage" id="island-stage" data-mode="music">
+              <!-- Music Pill (h 44, r 22) -->
+              <div class="island-layer island-music" id="island-music">
+                <span class="island-disc deco" id="island-disc" aria-hidden="true"></span>
+                <span class="island-track" id="island-track">Gece Yolu · Mavi Hat</span>
+                <span class="island-eq deco" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+
+              <!-- Call Island (h 64, r 32) -->
+              <div class="island-layer island-call" id="island-call">
+                <span class="island-avatar" aria-hidden="true">A</span>
+                <div class="island-call-info">
+                  <div class="island-call-title" id="island-call-title">Anne</div>
+                  <div class="island-call-state" id="island-call-state">Gelen arama</div>
+                </div>
+                <div class="island-call-btns" id="island-call-btns">
+                  <button type="button" class="island-action-btn accept" id="btn-island-accept" aria-label="Aramayı cevapla">
+                    <span class="circle">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 2.8C3.5 2.8 5.2 2 6 3.6L6.9 5.5C7.2 6.1 6.8 6.8 6.3 7.2L5.7 7.7C6.4 9.1 7.5 10.2 8.9 10.9L9.4 10.3C9.8 9.8 10.5 9.4 11.1 9.7L13 10.6C14.6 11.4 13.8 13.1 13.8 13.1C12.8 14.3 10.5 14.2 7.5 11.7C4.5 9.2 2.3 5.2 3.5 2.8Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                  </button>
+                  <button type="button" class="island-action-btn decline" id="btn-island-decline" aria-label="Aramayı reddet">
+                    <span class="circle">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Spotlight Result Pill (h 44, r 22) -->
+              <div class="island-layer island-search" id="island-search">
+                <span class="island-search-badge" aria-hidden="true">↵</span>
+                <span class="island-search-text" id="island-search-text">Hesap Makinesi</span>
+              </div>
+
+              <!-- Sentinel Voice Island (h 52, r 26) -->
+              <div class="island-layer island-sentinel" id="island-sentinel">
+                <span class="island-sen-badge" aria-hidden="true">S</span>
+                <div class="island-sen-info">
+                  <div class="island-sen-title" id="island-sen-title">Sentinel dinliyor…</div>
+                  <div class="island-sen-sub" id="island-sen-sub">Hey Sentinel</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="r2-foot">
+              <div class="r2-status">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="sub">Çalışıyor · 0.8.2</span>
+              </div>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">DB</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="dynbar">Dynamic Bar</button></div>
+                <div class="dock-status"><span class="dot" aria-hidden="true"></span><span id="dock-st-dynbar">Çalışıyor · 0.8.2</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-dynbar"></div>
+        </article>
+
+        <!-- Pyramid -->
+        <article class="card pyr" id="card-pyramid" data-app="pyramid" data-focus="idle" data-tier="0" aria-labelledby="title-pyramid">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="r2-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono">Py</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-pyramid">
+                  <button type="button" class="card-open" id="open-pyramid" data-card-open="pyramid">Pyramid</button>
+                </h2>
+                <div class="sub hide-compact">Çalışıyor</div>
+              </div>
+            </div>
+
+            <div class="pyr-preview deco hide-compact">[Pyramid canlı özeti]</div>
+
+            <div class="r2-foot">
+              <div class="r2-status">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="sub">Çalışıyor · 0.1.0</span>
+              </div>
+              <button type="button" class="btn compact-only" id="btn-pyr-compact">Aç</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">Py</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="pyramid">Pyramid</button></div>
+                <div class="dock-status"><span class="dot" aria-hidden="true"></span><span id="dock-st-pyramid">Çalışıyor · 0.1.0</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-pyramid"></div>
+        </article>
+      </div>
+
+      <!-- Satır 3: AIDA, VR Monitor, Sentinel Business -->
+      <div class="bento-row row-3">
+        <!-- AIDA -->
+        <article class="card aid" id="card-aida" data-app="aida" data-focus="idle" data-tier="0" aria-labelledby="title-aida">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="r3-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono" id="mono-aida">A</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-aida">
+                  <button type="button" class="card-open" id="open-aida" data-card-open="aida">AIDA</button>
+                </h2>
+                <div class="sub hide-compact" id="sub-aida">Kurulu · durdu</div>
+              </div>
+            </div>
+            <div class="r3-live-log tier1-live" id="log-aida">
+              <span id="log-aida-text">Başlatma hazırlanıyor…</span>
+              <span class="sub" id="log-aida-pct">%0</span>
+            </div>
+            <div class="r3-foot">
+              <span class="chip" id="chip-aida">
+                <span class="dot off" id="dot-aida" aria-hidden="true"></span>
+                <span id="status-aida">Kapalı</span>
+                <span class="launch-step-txt" id="step-aida"></span>
+              </span>
+              <button type="button" class="btn" id="btn-aida" title="Başlat (Shift+Tık: hata varyantı)">Başlat</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">A</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="aida">AIDA</button></div>
+                <div class="dock-status"><span class="dot off" id="dock-dot-aida" aria-hidden="true"></span><span id="dock-st-aida">Kapalı</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-aida"></div>
+          <div class="launch-progress" id="prog-aida" aria-hidden="true"></div>
+        </article>
+
+        <!-- VR Monitor -->
+        <article class="card vrm" id="card-vrmon" data-app="vrmon" data-focus="idle" data-tier="0" aria-labelledby="title-vrmon">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="r3-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono">VR</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-vrmon">
+                  <button type="button" class="card-open" id="open-vrmon" data-card-open="vrmon">VR Monitor</button>
+                </h2>
+                <div class="sub hide-compact">Kurulu değil</div>
+              </div>
+            </div>
+            <div class="r3-foot">
+              <span class="chip">
+                <span class="dot off" aria-hidden="true"></span>
+                <span>Yok</span>
+              </span>
+              <button type="button" class="btn" id="btn-vrmon">İndir</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">VR</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="vrmon">VR Monitor</button></div>
+                <div class="dock-status"><span class="dot off" aria-hidden="true"></span><span>Kurulu değil</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-vrmon"></div>
+        </article>
+
+        <!-- Sentinel Business -->
+        <article class="card biz" id="card-biz" data-app="biz" data-focus="idle" data-tier="0" aria-labelledby="title-biz">
+          <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+          <div class="pause-badge" aria-hidden="true" title="Duraklatıldı">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="1.5" y="1" width="2.5" height="8" rx="1"/><rect x="6" y="1" width="2.5" height="8" rx="1"/></svg>
+          </div>
+          <div class="r3-inner card-body-normal">
+            <div class="card-head">
+              <div class="mono" id="mono-biz">SB</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-biz">
+                  <button type="button" class="card-open" id="open-biz" data-card-open="biz">Sentinel Business</button>
+                </h2>
+                <div class="sub hide-compact" id="sub-biz">Kurulu · durdu</div>
+              </div>
+            </div>
+            <div class="r3-live-log tier1-live" id="log-biz">
+              <span id="log-biz-text">Başlatma hazırlanıyor…</span>
+              <span class="sub" id="log-biz-pct">%0</span>
+            </div>
+            <div class="r3-foot">
+              <span class="chip" id="chip-biz">
+                <span class="dot off" id="dot-biz" aria-hidden="true"></span>
+                <span id="status-biz">Kapalı</span>
+                <span class="launch-step-txt" id="step-biz"></span>
+              </span>
+              <button type="button" class="btn" id="btn-biz" title="Başlat (Shift+Tık: hata varyantı)">Başlat</button>
+            </div>
+          </div>
+          <div class="dock-view">
+            <div class="dock-left">
+              <div class="mono">SB</div>
+              <div class="dock-meta">
+                <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="biz">Sentinel Business</button></div>
+                <div class="dock-status"><span class="dot off" id="dock-dot-biz" aria-hidden="true"></span><span id="dock-st-biz">Kapalı</span></div>
+              </div>
+            </div>
+            <span class="dock-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="tier2-view" id="tier2-biz"></div>
+          <div class="launch-progress" id="prog-biz" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <!-- Alt Şerit: Kullanımdan kalkanlar (Compade) -->
+      <article class="strip-compade" id="card-compade" aria-labelledby="title-compade">
+        <div class="strip-left">
+          <span class="strip-tag">Kullanımdan kalktı</span>
+          <h2 class="strip-name" id="title-compade" style="margin:0">Compade</h2>
+        </div>
+        <button type="button" class="btn btn-neutral" id="btn-compade">Yine de kur</button>
+      </article>
+    </div>
+
+    <!-- SAĞ SÜTUN: Viola -->
+    <div class="vio-col">
+      <article class="card vio" id="card-viola" data-app="viola" data-focus="idle" data-tier="0" aria-labelledby="title-viola">
+        <span class="tier1-hint" aria-hidden="true">Tam odak ↗</span>
+        <div class="vio-inner card-body-normal">
+          <div class="vio-top">
+            <div class="card-head">
+              <div class="mono">V</div>
+              <div class="card-head-text">
+                <h2 class="name" id="title-viola">
+                  <button type="button" class="card-open" id="open-viola" data-card-open="viola">Viola</button>
+                </h2>
+                <div class="sub">Müzik</div>
+              </div>
+            </div>
+            <span class="chip" id="vio-state-chip">
+              <span class="dot" id="vio-state-dot" aria-hidden="true"></span>
+              <span id="vio-state-text">Şimdi çalıyor</span>
+            </span>
+          </div>
+
+          <div class="vio-cover-box deco" id="vio-cover-box" role="img" aria-label="Albüm kapağı">
+            <div class="vio-cover-layer" id="vio-cover-current"></div>
+          </div>
+
+          <div class="vio-track-meta">
+            <div class="vio-title-mask">
+              <div class="vio-title" id="vio-title">Gece Yolu</div>
+            </div>
+            <div class="vio-artist-mask">
+              <div class="vio-artist" id="vio-artist">Mavi Hat</div>
+            </div>
+          </div>
+
+          <div class="vio-live-banner tier1-live" id="vio-live-banner">
+            <span>Parça güncellendi · Dynamic Bar eşitlendi</span>
+            <span class="sub">FLAC · 48 kHz</span>
+          </div>
+
+          <div class="vio-prog-wrap">
+            <div class="vio-bar-track">
+              <div class="vio-bar-fill" id="vio-prog-fill"></div>
+            </div>
+            <div class="vio-times">
+              <span id="vio-pos">1:24</span>
+              <span id="vio-dur">3:41</span>
+            </div>
+          </div>
+
+          <div class="vio-controls">
+            <button type="button" class="ctrl-btn" id="btn-vio-prev" aria-label="Önceki">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 5V19M19 5L9 12L19 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button type="button" class="ctrl-btn ctrl-btn-play" id="btn-vio-play" aria-label="Duraklat">
+              <svg width="20" height="20" viewBox="0 0 20 20" id="vio-play-icon" aria-hidden="true">
+                <rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/>
+                <rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/>
+              </svg>
+            </button>
+            <button type="button" class="ctrl-btn" id="btn-vio-next" aria-label="Sonraki">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 5V19M5 5L15 12L5 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Volume & Ducking Row -->
+          <div class="vio-vol-row" id="vio-vol-row">
+            <svg class="vio-vol-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 6H5.2L8.5 3.2V12.8L5.2 10H2.5V6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M11 5.6C11.8 6.4 12.2 7.2 12.2 8C12.2 8.8 11.8 9.6 11 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <div class="vio-vol-track" aria-hidden="true">
+              <div class="vio-vol-fill" id="vio-vol-fill"></div>
+            </div>
+            <span class="vio-vol-val" id="vio-vol-val">%72</span>
+          </div>
+
+          <div class="vio-duck-chip" id="vio-duck-chip" aria-hidden="true">
+            <span class="dot warn"></span>
+            <span>Arama nedeniyle kısıldı</span>
+          </div>
+
+          <div class="vio-recent">
+            <div class="vio-recent-title">Son çalınanlar</div>
+            <ul class="vio-recent-list" id="vio-recent-list"></ul>
+          </div>
+        </div>
+        <div class="dock-view">
+          <div class="dock-left">
+            <div class="mono">V</div>
+            <div class="dock-meta">
+              <div class="dock-title"><button type="button" class="dock-open-btn" data-dock-open="viola">Viola</button></div>
+              <div class="dock-status"><span class="dot" id="dock-dot-viola" aria-hidden="true"></span><span id="dock-st-viola">Gece Yolu · Mavi Hat</span></div>
+            </div>
+          </div>
+          <span class="dock-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="tier2-view" id="tier2-viola"></div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Entegrasyon Rayları Katmanı (Upgraded: 2px visible idle + luminous glow active) -->
+  <svg class="rails" id="rails-svg" viewBox="0 0 1360 880" width="1360" height="880" aria-hidden="true">
+    <defs id="rails-defs"></defs>
+    <g id="rails-idle"></g>
+    <g id="rails-glow"></g>
+    <g id="rails-active"></g>
+    <g id="rails-ports"></g>
+    <g id="rails-packets"></g>
+  </svg>
+
+  <!-- Phoneix Ayrıntı Popup'ı (Spec 3) -->
+  <dialog class="app-dialog" id="dlg-phoneix" aria-labelledby="dlg-phx-title">
+    <div class="dlg-inner">
+      <!-- 1. Başlık satırı -->
+      <div class="dlg-header">
+        <div class="dlg-title-group">
+          <div class="mono" style="--ac:#2DD4CF">P</div>
+          <div>
+            <h2 class="dlg-title" id="dlg-phx-title" tabindex="-1">Phoneix</h2>
+            <div class="sub">Telefon köprüsü</div>
+          </div>
+        </div>
+        <div class="dlg-header-right">
+          <span class="chip" id="dlg-phx-chip">
+            <span class="dot" id="dlg-phx-dot" aria-hidden="true"></span>
+            <span id="dlg-phx-status">Bağlı · Wi-Fi</span>
+          </span>
+          <button type="button" class="icon-btn" id="dlg-phx-close" aria-label="Kapat">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Bağlantı (2x2) -->
+      <div>
+        <h3 class="dlg-section-label">Bağlantı</h3>
+        <div class="dlg-conn-grid">
+          <div class="dlg-conn-box">
+            <div class="dlg-conn-k">Cihaz</div>
+            <div class="dlg-conn-v" id="dlg-dev">Pixel 8 · Ahmet'in telefonu</div>
+          </div>
+          <div class="dlg-conn-box">
+            <div class="dlg-conn-k">Bağlantı</div>
+            <div class="dlg-conn-v" id="dlg-link">Yerel Wi-Fi</div>
+          </div>
+          <div class="dlg-conn-box">
+            <div class="dlg-conn-k">Gecikme</div>
+            <div class="dlg-conn-v" id="dlg-lat">38 ms</div>
+          </div>
+          <div class="dlg-conn-box">
+            <div class="dlg-conn-k">Son eşitleme</div>
+            <div class="dlg-conn-v" id="dlg-sync">14:31</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Pil -->
+      <div class="dlg-batt">
+        <div class="dlg-batt-pct" id="dlg-batt-pct">%82</div>
+        <div class="dlg-batt-mid">
+          <div class="dlg-batt-track" aria-hidden="true">
+            <div class="dlg-batt-fill" id="dlg-batt-fill"></div>
+          </div>
+          <div class="dlg-batt-sub" id="dlg-batt-sub">Şarj olmuyor · tahmini 9 sa</div>
+        </div>
+      </div>
+
+      <!-- 4. Son bildirimler -->
+      <div class="dlg-notifs-section">
+        <h3 class="dlg-section-label">Son bildirimler</h3>
+        <ul class="dlg-notifs" id="dlg-notifs"></ul>
+      </div>
+
+      <!-- 5. Entegrasyonlar -->
+      <div>
+        <h3 class="dlg-section-label">Entegrasyonlar</h3>
+        <div class="dlg-switches">
+          <div class="dlg-switch-row">
+            <span class="dlg-switch-label" id="sw-lbl-dyn">
+              <span class="app-dot" style="background:#F5B04C" aria-hidden="true"></span>
+              Gelen aramayı Dynamic Bar'da göster
+            </span>
+            <button type="button" class="switch-btn" id="sw-dyn" role="switch" aria-checked="true" aria-labelledby="sw-lbl-dyn">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+          <div class="dlg-switch-row">
+            <span class="dlg-switch-label" id="sw-lbl-vio">
+              <span class="app-dot" style="background:#B9A6FF" aria-hidden="true"></span>
+              Aramada Viola'nın sesini kıs
+            </span>
+            <button type="button" class="switch-btn" id="sw-vio" role="switch" aria-checked="true" aria-labelledby="sw-lbl-vio">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+          <div class="dlg-switch-row">
+            <span class="dlg-switch-label" id="sw-lbl-spo">
+              <span class="app-dot" style="background:#4DA3FF" aria-hidden="true"></span>
+              Bildirimleri Spotlight'ta ara
+            </span>
+            <button type="button" class="switch-btn" id="sw-spo" role="switch" aria-checked="false" aria-labelledby="sw-lbl-spo">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Alt çubuk -->
+      <div class="dlg-footer">
+        <button type="button" class="btn btn-primary" id="dlg-btn-open">Aç</button>
+        <button type="button" class="btn" id="dlg-btn-stop">Durdur</button>
+        <button type="button" class="btn btn-ghost btn-settings" id="dlg-btn-settings">Ayarlar</button>
+      </div>
+    </div>
+  </dialog>
+</div>

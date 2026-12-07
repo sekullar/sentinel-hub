@@ -9,6 +9,7 @@ const { latestRelease, download, isNewer } = require('./github');
 const { checkHubUpdate, applyHubUpdate } = require('./hubUpdate');
 const { createGameMode, DEFAULT_GAMES } = require('./gameMode');
 const ollama = require('./ollama');
+const live = require('./live');
 const licensing = require('./license');
 const MODEL_RE = /^[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60})?(:[A-Za-z0-9][A-Za-z0-9._-]{0,40})?$/;
 const crypto = require('crypto');
@@ -438,6 +439,8 @@ app.whenReady().then(() => {
   createTray();
   game.init();
 
+  ipcMain.handle('live:probe', () => live.probe(Object.fromEntries(Object.entries(readState().apps).map(([id, info]) => [id, info.exe]))));
+ipcMain.handle('live:sentinel', (_e, p, body) => (p === '/shortcut' || p === '/wake') ? live.sentinelCall(p, body) : { ok: false });
   ipcMain.handle('hub:info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
   ipcMain.handle('hub:sac', () => smartAppControl());
   ipcMain.handle('hub:openSac', () => shell.openExternal('windowsdefender://smartapp'));
@@ -467,6 +470,35 @@ app.whenReady().then(() => {
   ipcMain.handle('catalog:get', () => refreshCatalog());
   ipcMain.handle('state:get', async () => withStartup(pruneState(readState())));
   ipcMain.handle('updates:check', () => checkUpdates());
+  // Hub Köprüsü: "Hub'ın içinde çalış" açık olan uygulamalar %APPDATA%SentinelHubridge<id>.json yazar.
+  // Çalışmayan (pid'i ölü) kayıtlar atlanır ve silinir.
+  ipcMain.handle('bridge:list', () => {
+    const dir = path.join(app.getPath('appData'), 'SentinelHub', 'bridge');
+    const out = [];
+    let names = [];
+    try { names = fs.readdirSync(dir).filter((n) => n.endsWith('.json')); } catch { return out; }
+    for (const n of names) {
+      try {
+        const j = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+        try { process.kill(j.pid, 0); } catch { try { fs.unlinkSync(path.join(dir, n)); } catch {} continue; }
+        if (!/^http:\/\/127\.0\.0\.1:\d+\//.test((j.pages && j.pages[0] && j.pages[0].url) || '')) continue;
+        out.push({ appId: j.appId, title: j.title, version: j.version, pages: j.pages });
+      } catch {}
+    }
+    return out;
+  });
+
+  // Çalışan bir uygulamanın köprüsüne RPC (ör. Spotlight araması). Yalnızca köprünün kendi keşif dosyasındaki yerel adrese gider.
+  ipcMain.handle('bridge:rpc', async (_, appId, channel, args) => {
+    if (!/^[a-z0-9-]+$/i.test(String(appId))) return { ok: false, error: 'bad app' };
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(app.getPath('appData'), 'SentinelHub', 'bridge', appId + '.json'), 'utf8'));
+      try { process.kill(j.pid, 0); } catch { return { ok: false, error: 'not running' }; }
+      const base = 'http://127.0.0.1:' + j.port;
+      const r = await fetch(base + '/' + j.token + '/rpc', { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify({ channel, args: Array.isArray(args) ? args : [] }), signal: AbortSignal.timeout(4000) });
+      return await r.json();
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  });
 
   ipcMain.handle('app:install', reply(async (id, opts) => ({ state: await withStartup(await installApp(id, send, opts || {})) })));
   // Install dialog data for licensed apps: hardware, Ollama status, which catalog models are already on disk.
