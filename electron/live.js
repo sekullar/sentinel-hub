@@ -3,7 +3,7 @@
 const fs = require('original-fs');
 const os = require('os');
 const path = require('path');
-const { execFile } = require('child_process');
+const { runningImages } = require('./procs');
 
 const ECO = path.join(os.homedir(), '.dynbar-ecosystem');
 const lower = (s) => String(s).toLowerCase();
@@ -27,16 +27,6 @@ async function up(port, p = '/', ms = 1200) {
     return r.status < 500;
   } catch { return false; }
 }
-function images() {
-  return new Promise((resolve) => {
-    execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, out) => {
-      const s = new Set();
-      if (!err) for (const l of String(out).split(/\r?\n/)) { const m = /^"([^"]+)"/.exec(l); if (m) s.add(lower(m[1])); }
-      resolve(s);
-    });
-  });
-}
-
 // Pyramid: notlar düz .md dosyaları. En son değişen notun başlığı ve ilk satırları.
 function latestNote() {
   const dir = process.env.PYRAMID_NOTES_DIR || path.join(os.homedir(), 'Documents', 'Pyramid');
@@ -68,7 +58,7 @@ function latestNote() {
 // installed: { id: exePath } (Hub kayıtlarından)
 async function probe(installed) {
   const running = {};
-  const imgs = await images();
+  const imgs = await runningImages(4000);
   for (const [id, exe] of Object.entries(installed || {})) running[id] = imgs.has(lower(path.basename(exe)));
 
   const dbf = readJson(path.join(ECO, 'dynamic-bar.json'));

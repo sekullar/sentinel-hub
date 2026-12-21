@@ -2,27 +2,13 @@
 // It can be switched on by hand (tray / Settings) or automatically when a listed game process appears.
 const { execFile } = require('child_process');
 const path = require('path');
+const { runningImages } = require('./procs');
 
 const DEFAULT_GAMES = ['VALORANT-Win64-Shipping.exe'];
-const POLL_MS = 5000;
+const POLL_MS = 10000; // 5 sn idi; tasklist her turda tum sureç listesini çıkarır
 const GONE_POLLS = 3; // an auto-started game mode ends only after the game has been missing this many polls in a row
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const lower = (s) => String(s).toLowerCase();
-
-function runningImages() {
-  return new Promise((resolve) => {
-    execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, out) => {
-      const names = new Set();
-      if (!err) {
-        for (const line of String(out).split(/\r?\n/)) {
-          const m = /^"([^"]+)"/.exec(line);
-          if (m) names.add(lower(m[1]));
-        }
-      }
-      resolve(names);
-    });
-  });
-}
 
 // Asks the app to close its windows (so it can save). Never /T: that would also end programs the app started (Orca opened
 // from Spotlight) and even the Hub itself when it was launched from one of these apps.
@@ -106,7 +92,7 @@ function createGameMode(deps) {
     }
     const games = cfg.games.map(lower).filter(Boolean);
     if (!games.length) return;
-    const running = await runningImages();
+    const running = await runningImages(4000);
     const playing = games.some((g) => running.has(g));
     if (playing) {
       missing = 0;

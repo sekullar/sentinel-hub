@@ -59,7 +59,7 @@ export default function Dashboard({ ctl, apps, version }) {
     probe();
     window.hub.getGame().then((g) => { if (!off) { game.current = g.status; push(); } }).catch(() => {});
     const offGame = window.hub.onGame((s) => { game.current = s; push(); });
-    const i = setInterval(() => { poll(); probe(); }, 2500);
+    const i = setInterval(() => { if (document.hidden) return; poll(); probe(); }, 2500); // gizli pencerede sorgulama (tasklist) yok
     return () => { off = true; clearInterval(i); if (typeof offGame === 'function') offGame(); if (api.current) api.current.destroy(); api.current = null; host.innerHTML = ''; };
   }, []);
 

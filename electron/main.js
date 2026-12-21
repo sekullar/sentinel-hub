@@ -159,8 +159,10 @@ async function installApp(id, send, opts = {}) {
   send({ id, stage: 'installing' });
   try {
     if (hadOld) {
-      fs.rmSync(backup, { recursive: true, force: true });
-      fs.renameSync(dir, backup);
+      await stopInDir(dir);
+      await sleep(500);
+      fs.rmSync(backup, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      await moveAside(dir, backup);
     }
     fs.mkdirSync(dir, { recursive: true });
     await run(installer, ['/S', `/D=${dir}`]);
@@ -188,8 +190,8 @@ async function installApp(id, send, opts = {}) {
     return state;
   } catch (err) {
     if (hadOld && fs.existsSync(backup)) {
-      fs.rmSync(dir, { recursive: true, force: true });
-      fs.renameSync(backup, dir);
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      await moveAside(backup, dir);
     }
     throw err;
   } finally {
@@ -276,8 +278,38 @@ function stopApp(id) {
   const info = readState().apps[id];
   if (!info) return Promise.resolve(false);
   return new Promise((resolve) => {
-    execFile('taskkill', ['/IM', path.basename(info.exe), '/F'], { windowsHide: true }, (err) => resolve(!err));
+    // /T: child processes too (Electron helpers keep handles on the folder after the main process is gone)
+    execFile('taskkill', ['/IM', path.basename(info.exe), '/F', '/T'], { windowsHide: true }, (err) => resolve(!err));
   });
+}
+
+// Stops every process that runs from inside `dir` (the app, its Electron helpers, a stray uninstaller) and waits until none is left.
+// Image-name kills miss helpers with other names and processes that start again; a folder with a live process in it cannot be renamed.
+async function stopInDir(dir) {
+  const ps = `$d=[IO.Path]::GetFullPath('${dir.replace(/'/g, "''")}').TrimEnd('\\')+'\\';` +
+    `$p=@(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) });` +
+    `$p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue };` +
+    `Write-Output $p.Count`;
+  for (let i = 0; i < 20; i++) {
+    const left = await new Promise((resolve) => execFile('powershell.exe', ['-NoProfile', '-Command', ps], { windowsHide: true, timeout: 15000 },
+      (err, out) => resolve(err ? 0 : parseInt(String(out).trim(), 10) || 0)));
+    if (!left) return;
+    await sleep(500);
+  }
+}
+
+// Moves a folder aside. Right after a process was killed Windows (and the virus scanner) still hold handles on its files for a
+// moment, which makes the rename fail with EBUSY/EPERM/EACCES, so it is retried for a few seconds.
+async function moveAside(from, to) {
+  let last;
+  for (let i = 0; i < 20; i++) {
+    try { fs.renameSync(from, to); return; } catch (err) {
+      last = err;
+      if (!['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY'].includes(err.code)) throw err;
+      await sleep(500);
+    }
+  }
+  throw last;
 }
 
 function launchApp(id) {
@@ -288,7 +320,7 @@ function launchApp(id) {
 
 async function updateApp(id, send) {
   const wasRunning = await stopApp(id);
-  if (wasRunning) await sleep(600);
+  if (wasRunning) await sleep(1500);
   try {
     const state = await installApp(id, send);
     if (wasRunning) launchApp(id);
@@ -439,7 +471,15 @@ app.whenReady().then(() => {
   createTray();
   game.init();
 
-  ipcMain.handle('live:probe', () => live.probe(Object.fromEntries(Object.entries(readState().apps).map(([id, info]) => [id, info.exe]))));
+  // Hidden in the tray, nobody sees the Ecosystem page: reuse the last result instead of running tasklist and local HTTP probes.
+  // The very first probe always runs so the page has data the moment the window is opened.
+  let lastProbe = null;
+  ipcMain.handle('live:probe', async () => {
+    const hidden = !win || win.isDestroyed() || !win.isVisible() || win.isMinimized();
+    if (hidden && lastProbe) return lastProbe;
+    lastProbe = await live.probe(Object.fromEntries(Object.entries(readState().apps).map(([id, info]) => [id, info.exe])));
+    return lastProbe;
+  });
 ipcMain.handle('live:sentinel', (_e, p, body) => (p === '/shortcut' || p === '/wake') ? live.sentinelCall(p, body) : { ok: false });
   ipcMain.handle('hub:info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
   ipcMain.handle('hub:sac', () => smartAppControl());
