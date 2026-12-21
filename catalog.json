@@ -199,6 +199,16 @@
       }
     },
     {
+      "id": "miny",
+      "name": "Miny",
+      "description": {
+        "tr": "Claude Code, Codex ve agy için hafif terminal çalışma alanı. Electron alternatiflerine göre çok daha az RAM ve işlemci kullanır.",
+        "en": "A lightweight workspace for Claude Code, Codex and agy. Uses far less RAM and CPU than Electron-based alternatives."
+      },
+      "repo": "sekullar/miny",
+      "stack": "rust"
+    },
+    {
       "id": "compade",
       "name": "Compade",
       "description": {
