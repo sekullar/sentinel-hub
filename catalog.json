@@ -38,6 +38,23 @@
       }
     },
     {
+      "id": "viola",
+      "name": "Viola",
+      "description": {
+        "tr": "Müzik çalar: yerel müzikler, çalma listeleri, yumuşak geçiş ve Phoneix ile telefon ↔ bilgisayar eşitleme ve uzaktan kumanda.",
+        "en": "A music player: local music, playlists, smooth crossfade, and phone ↔ PC sync and remote control through Phoneix."
+      },
+      "repo": "sekullar/viola",
+      "stack": "rust",
+      "extra": {
+        "label": {
+          "tr": "Telefon uygulamasını indir (APK)",
+          "en": "Download the phone app (APK)"
+        },
+        "url": "https://github.com/sekullar/viola/releases/latest/download/Viola.apk"
+      }
+    },
+    {
       "id": "pyramid",
       "name": "Pyramid",
       "description": {
