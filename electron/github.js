@@ -2,18 +2,49 @@ const fs = require('fs');
 
 const HEADERS = { 'User-Agent': 'SentinelHub' };
 
-// Latest GitHub release of a repo and its Windows installer. Prefers the asset named "...Setup...".
-async function latestRelease(repo) {
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-    headers: { ...HEADERS, Accept: 'application/vnd.github+json' },
-  });
-  if (res.status === 404) throw new Error('NO_RELEASE');
-  if (!res.ok) throw new Error(`GitHub ${res.status}`);
-  const rel = await res.json();
-  const exes = (rel.assets || []).filter((a) => /\.exe$/i.test(a.name));
+function pickInstaller(assets) {
+  const exes = assets.filter((a) => /\.exe$/i.test(a.name));
   const asset = exes.find((a) => /setup/i.test(a.name)) || exes[0];
   if (!asset) throw new Error('NO_ASSET');
-  return { version: rel.tag_name, asset };
+  return asset;
+}
+
+// Latest release through the public web pages. The API allows only 60 anonymous requests per hour per IP
+// (shared Wi-Fi networks use that up quickly); these pages are not covered by that limit.
+async function latestReleaseWeb(repo) {
+  const res = await fetch(`https://github.com/${repo}/releases/latest`, { headers: HEADERS, redirect: 'manual' });
+  const loc = res.headers.get('location') || '';
+  const m = /\/releases\/tag\/([^/?#]+)/.exec(loc);
+  if (res.status === 404) throw new Error('NO_RELEASE');
+  if (!m) throw new Error(`GitHub web ${res.status}`);
+  const tag = decodeURIComponent(m[1]);
+  const page = await fetch(`https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(tag)}`, { headers: HEADERS });
+  if (!page.ok) throw new Error(`GitHub web ${page.status}`);
+  const html = await page.text();
+  const prefix = `/${repo}/releases/download/${encodeURIComponent(tag)}/`;
+  const assets = [...html.matchAll(/href="([^"]+)"/g)]
+    .map((x) => x[1])
+    .filter((href) => href.startsWith(prefix))
+    .map((href) => ({ name: decodeURIComponent(href.slice(prefix.length)), browser_download_url: `https://github.com${href}` }));
+  return { version: tag, asset: pickInstaller(assets) };
+}
+
+// Latest GitHub release of a repo and its Windows installer. Prefers the asset named "...Setup...".
+// Falls back to the web pages when the API is rate limited (403/429) or unreachable.
+async function latestRelease(repo) {
+  let res;
+  try {
+    res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { ...HEADERS, Accept: 'application/vnd.github+json' },
+    });
+  } catch {
+    return latestReleaseWeb(repo);
+  }
+  if (res.status === 404) throw new Error('NO_RELEASE');
+  if (res.status === 403 || res.status === 429) return latestReleaseWeb(repo);
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  const rel = await res.json();
+  return { version: rel.tag_name, asset: pickInstaller(rel.assets || []) };
 }
 
 async function download(url, dest, onPercent) {
